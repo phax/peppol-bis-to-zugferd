@@ -26,6 +26,7 @@ import static org.junit.Assert.assertTrue;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.Locale;
 
 import org.jspecify.annotations.NonNull;
@@ -38,6 +39,7 @@ import com.helger.kaltblut.core.extract.HybridExtractor;
 import com.helger.kaltblut.core.inspect.HybridInspector;
 import com.helger.kaltblut.core.model.EAFRelationship;
 import com.helger.kaltblut.core.model.EZugferdProfile;
+import com.helger.kaltblut.core.model.HybridAttachment;
 import com.helger.kaltblut.core.model.HybridMetadata;
 import com.helger.kaltblut.core.source.HybridSource;
 import com.helger.kaltblut.core.source.IHybridSource;
@@ -136,6 +138,45 @@ public final class PeppolToZugferdConverterTest
   public void testCreditNote () throws Exception
   {
     _assertConvert (UBL_CREDITNOTE, true, NO_SELLER_CONTACT);
+  }
+
+  @Test
+  public void testAttachment () throws Exception
+  {
+    // Add an embedded attachment (BG-24) to a valid sample
+    final byte [] aAttachment = "Timesheet".getBytes (StandardCharsets.UTF_8);
+    final String sUBL = new String (readBytes (UBL_INVOICE_S), StandardCharsets.UTF_8);
+    final String sAnchor = "<cac:AccountingSupplierParty>";
+    assertTrue (sUBL.contains (sAnchor));
+    final String sDocRef = "<cac:AdditionalDocumentReference><cbc:ID>Timesheet</cbc:ID><cac:Attachment>" +
+                           "<cbc:EmbeddedDocumentBinaryObject mimeCode=\"text/csv\" filename=\"timesheet.csv\">" +
+                           Base64.getEncoder ().encodeToString (aAttachment) +
+                           "</cbc:EmbeddedDocumentBinaryObject></cac:Attachment></cac:AdditionalDocumentReference>";
+
+    for (final boolean bEmbedAttachments : new boolean [] { true, false })
+    {
+      final PeppolToZugferdResult aResult = new PeppolToZugferdConverter (new PeppolToZugferdSettings ().setEmbedAttachments (bEmbedAttachments)).convert (sUBL.replace (sAnchor,
+                                                                                                                                                                         sDocRef +
+                                                                                                                                                                                  sAnchor)
+                                                                                                                                                                .getBytes (StandardCharsets.UTF_8));
+      assertTrue (aResult.isSuccess ());
+
+      // The attachment is part of the CII in any case
+      assertTrue (new String (aResult.getCIIXML (), StandardCharsets.UTF_8).contains ("filename=\"timesheet.csv\""));
+
+      // ... and optionally a separate file in the PDF
+      final IHybridSource aSource = HybridSource.fromBytes (aResult.getPDF ());
+      final HybridAttachment aFile = HybridExtractor.listAttachments (aSource)
+                                                    .findFirst (x -> "timesheet.csv".equals (x.getName ()));
+      if (bEmbedAttachments)
+      {
+        assertNotNull (aFile);
+        assertEquals (EAFRelationship.SUPPLEMENT, aFile.getAFRelationship ());
+        assertArrayEquals (aAttachment, aFile.getBytes ());
+      }
+      else
+        assertNull (aFile);
+    }
   }
 
   @Test

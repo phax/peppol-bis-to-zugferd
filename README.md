@@ -11,6 +11,11 @@ The PDF is rendered from the invoice data, and the CII is embedded as `xrechnung
 
 ![Peppol BIS Billing 3 UBL XML is converted to a ZUGFeRD / Factur-X PDF/A-3 with the embedded CII XML in the profile XRECHNUNG](docs/conversion.svg)
 
+Attachments of the invoice (BG-24, e.g. a timesheet) are part of the embedded CII and are also embedded as separate files into the PDF (AFRelationship `Supplement`), so that a PDF viewer shows them.
+The separate files can be disabled (`--no-embed-attachments`, `setEmbedAttachments (false)`).
+
+![Peppol BIS Billing 3 UBL XML with an embedded attachment is converted to a ZUGFeRD / Factur-X PDF/A-3 whose embedded CII contains the attachment, and the attachment is also embedded as separate file](docs/conversion-attachment.svg)
+
 See the [example](#example) for an input and the created PDF.
 
 This is the opposite direction of [zugferd-to-peppol-bis](https://github.com/phax/zugferd-to-peppol-bis).
