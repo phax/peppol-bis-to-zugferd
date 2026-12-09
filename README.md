@@ -11,6 +11,8 @@ The PDF is rendered from the invoice data, and the CII is embedded as `xrechnung
 
 ![Peppol BIS Billing 3 UBL XML is converted to a ZUGFeRD / Factur-X PDF/A-3 with the embedded CII XML in the profile XRECHNUNG](docs/conversion.svg)
 
+See the [example](#example) for an input and the created PDF.
+
 This is the opposite direction of [zugferd-to-peppol-bis](https://github.com/phax/zugferd-to-peppol-bis).
 
 It glues together existing projects:
@@ -55,10 +57,6 @@ java -jar peppol-bis-to-zugferd-cli/target/peppol-bis-to-zugferd-cli-full.jar --
    The embedded attachments of the invoice are also embedded as separate files with the AFRelationship `Supplement`, unless disabled.
 8. The PDF is validated with kaltblut (country `DE` by default, without the German downgrade of findings).
 
-The first page of the PDF created from the Peppol sample `peppol-Vat-category-S.xml`:
-
-<img src="docs/example-invoice.png" alt="First page of a PDF created from a Peppol BIS Billing 3 sample invoice" width="480">
-
 The processing stops if the input cannot be read or is not Peppol BIS Billing 3, if the conversion fails or if no XRechnung rules are available.
 Validation errors of the input, the CII or the PDF do not stop the processing, but the result is not successful.
 
@@ -73,6 +71,24 @@ The converter does not make up values - the XRechnung validation fails if they a
 | BR-DE-2 | Seller contact (BG-6) | - | - |
 
 Other problems of the source document (e.g. a missing VAT category rate for the VAT category `O`, BR-DE-14) are reported by the XRechnung validation and need to be fixed in the source.
+
+## Example
+
+The input is the Peppol BIS Billing 3 sample invoice [`peppol-Vat-category-S.xml`](https://github.com/phax/phlox/blob/phlox-parent-pom-0.6.1/phlox-testfiles/src/main/resources/external/en16931/2017/ubl/invoice/peppol-Vat-category-S.xml) of phlox.
+It was converted with
+
+```shell
+java -jar peppol-bis-to-zugferd-cli-full.jar peppol-Vat-category-S.xml
+```
+
+and results in:
+
+* [`peppol-Vat-category-S.pdf`](docs/example/peppol-Vat-category-S.pdf) - the ZUGFeRD / Factur-X hybrid invoice (PDF/A-3b, 3 pages)
+* [`peppol-Vat-category-S-xrechnung.xml`](docs/example/peppol-Vat-category-S-xrechnung.xml) - the CII embedded in the PDF as `xrechnung.xml`, extracted for reference
+
+The first page of the PDF:
+
+<img src="docs/example/peppol-Vat-category-S.png" alt="First page of a PDF created from a Peppol BIS Billing 3 sample invoice" width="480">
 
 ## CLI
 
