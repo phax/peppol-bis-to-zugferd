@@ -169,9 +169,10 @@ The CLI already includes it.
 
 # News and noteworthy
 
-v1.0.0 - work in progress
+v1.0.0 - 2026-12-09
 * Initial version
   Contains a library and a command line client
+* Added a Docker image `phelger/peppol-bis-to-zugferd` of the command line client (`peppol-bis-to-zugferd-cli/Dockerfile`, `docker/build-all.sh`)
 
 # My courtesy
 
