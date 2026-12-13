@@ -169,6 +169,10 @@ The CLI already includes it.
 
 # News and noteworthy
 
+v1.0.1 - work in progress
+* Requires at least ph-commons 12.9.2
+* Added the new class `CPeppolBisToZugferdVersion` in `peppol-bis-to-zugferd-lib` with the constants `BUILD_VERSION` and `BUILD_TIMESTAMP`, read from the build-time generated `peppol-bis-to-zugferd-version.properties`
+
 v1.0.0 - 2026-12-09
 * Initial version
   Contains a library and a command line client
