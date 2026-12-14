@@ -33,7 +33,7 @@ It glues together existing projects:
 
 ## Modules
 
-Requires Java 17 and Maven.
+Requires Java 21 and Maven.
 
 | Module | Content |
 | ------ | ------- |
@@ -170,7 +170,11 @@ The CLI already includes it.
 
 # News and noteworthy
 
-v1.0.1 - work in progress
+v2.0.0 - 2026-12-14
+* Requires Java 21 as the minimum
+* Updated to phive 13.0.2 and phive-rules 5.1.3
+* Updated to ddd 1.0.0 and ph-pdf-layout 8.5.0
+* The Peppol BIS Billing 3 input is validated with the VESIDs of the phive-rules-peppol release `PeppolValidation2026_11`
 * Requires at least ph-commons 12.9.2
 * Added the new class `CPeppolBisToZugferdVersion` in `peppol-bis-to-zugferd-lib` with the constants `BUILD_VERSION` and `BUILD_TIMESTAMP`, read from the build-time generated `peppol-bis-to-zugferd-version.properties`
 

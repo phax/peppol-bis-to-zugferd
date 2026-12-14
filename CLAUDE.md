@@ -4,10 +4,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Build
 
-- Java 17 baseline (inherited from `com.helger:parent-pom`); CI builds on 17, 21 and 25.
+- Java 21 baseline since v2.0.0 (`java.version` set in the root POM, overriding the Java 17 of `com.helger:parent-pom`); CI builds on 21 and 25 and deploys snapshots from 21.
 - `mvn clean install` builds everything; the CLI fat jar is `peppol-bis-to-zugferd-cli/target/peppol-bis-to-zugferd-cli-full.jar`.
 - Single test (JUnit 4): `mvn -pl peppol-bis-to-zugferd-lib test -Dtest=PeppolToZugferdConverterTest`
-- phive-rules stays on 4.x: phive-rules 5.x requires Java 21.
+- phive 13 / phive-rules 5.x: `ValidationExecutionManager.executeValidation` takes no `IValidityDeterminator` any more; the 2-argument form uses `ValidationContext.createDefault ()`.
 
 ## Architecture
 
@@ -18,7 +18,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - The created PDF is validated by kaltblut without the German downgrade (`setApplyDeDowngrade (false)`), because what this project creates must be valid without relaxation.
 - Mapping bugs (UBL → CII), rendering bugs and hybrid PDF bugs belong upstream in en16931-ubl2cii, phlox or kaltblut. Do not patch them locally in this repo.
 - Never invent XRechnung data that Peppol BIS Billing 3 does not carry (e.g. seller contact BG-6, buyer reference BT-10). It is only filled from explicit settings and only where the CII lacks it - see the table in `README.md`.
-- `PeppolBisBillingValidator` takes the VESIDs from a dated class (`PeppolValidation2026_05`) and resolves them with the `LATEST_ACTIVE` pseudo version. When phive-rules-peppol ships a newer release class, switch to it.
+- `PeppolBisBillingValidator` takes the VESIDs from a dated class (`PeppolValidation2026_11`) and resolves them with the `LATEST_ACTIVE` pseudo version. When phive-rules-peppol ships a newer release class, switch to it.
 - The library depends only on `kaltblut-core`, which has no PDF/A-3 validator (only an INFORMATION finding). `kaltblut-verapdf` provides it via ServiceLoader; the CLI includes it and the shade plugin needs `ServicesResourceTransformer` for that.
 
 ## Runtime version
@@ -34,7 +34,7 @@ The library version is available at runtime via `com.helger.peppol2zugferd.CPepp
 
 - There are no test files in this repo: the inputs are the Peppol BIS Billing 3 samples of the `phlox-testfiles` jar.
 - Tests run the real Peppol (input), XRechnung (CII) and kaltblut incl. veraPDF (PDF) validation and tolerate specific rule IDs via allow-lists. On a new failure, fix the conversion first; extend an allow-list only for data the source invoice genuinely lacks, and state why in a comment.
-- `PeppolToZugferdRoundTripTest` converts the created PDF back with the released `zugferd-to-peppol-bis-lib` (test scope) and requires a valid Peppol UBL.
+- `PeppolToZugferdRoundTripTest` converts the created PDF back with `zugferd-to-peppol-bis-lib` (test scope) and requires a valid Peppol UBL. Both projects must use the same phive major version (binary API breaks), so on a phive major update release `zugferd-to-peppol-bis` first and use its release here instead of a SNAPSHOT.
 
 ## Release notes
 
